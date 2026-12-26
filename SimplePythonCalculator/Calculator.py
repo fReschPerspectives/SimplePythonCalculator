@@ -5,9 +5,11 @@ from SimplePythonCalculator import CalculatorFunctions as cf
 
 CALC = cf.Calculator()
 
+
 def get_entry_value():
     value = result.get()
     CALC.input_value = float(value)
+
 
 def entry_update(value):
     try:
@@ -18,9 +20,11 @@ def entry_update(value):
     except ValueError:
         pass
 
+
 def clear():
     result.delete(0, tkinter.END)
     result.insert(0, "0.0")
+
 
 def clear_all():
     clear()
@@ -33,11 +37,13 @@ def clear_all():
     CALC.current_value = 0.0
     CALC.final_value = 0.0
 
+
 def percent_function():
     get_entry_value()
     CALC.current_value = CALC.input_value / 100.0
     result.delete(0, tkinter.END)
     result.insert(0, str(CALC.current_value))
+
 
 def equal_entries():
     get_entry_value()
@@ -55,6 +61,7 @@ def equal_entries():
     result.insert(0, str(CALC.current_value))
     CALC.set_final_value()
     CALC.lock = True
+
 
 def perform_operation(method):
     if CALC.init_state:
@@ -75,6 +82,7 @@ def perform_operation(method):
         CALC.refresh_screen = False
         result.delete(0, tkinter.END)
 
+
 def equals():
     equal_entries()
     CALC.lock = False
@@ -82,10 +90,12 @@ def equals():
     CALC.refresh_screen = True
     CALC.current_value = 0.0
 
+
 def create_button(frame, text, command, row, col, colspan=1, width=2):
     btn = tkinter.Button(frame, text=text, command=command, width=width)
     btn.grid(row=row, column=col, columnspan=colspan, sticky="nsew")
     return btn
+
 
 main_window = tkinter.Tk()
 main_window.title("Calculator")
@@ -122,11 +132,25 @@ else:
 
 # Button layout: (text, command, row, col, colspan)
 buttons = [
-    ("C", clear, 1, 0), ("CE", clear_all, 1, 2), ("%", percent_function, 1, 4), ("/", lambda: perform_operation("divide"), 1, 6),
-    ("7", lambda: entry_update("7"), 2, 0), ("8", lambda: entry_update("8"), 2, 2), ("9", lambda: entry_update("9"), 2, 4), ("+", lambda: perform_operation("add"), 2, 6),
-    ("4", lambda: entry_update("4"), 3, 0), ("5", lambda: entry_update("5"), 3, 2), ("6", lambda: entry_update("6"), 3, 4), ("-", lambda: perform_operation("subtract"), 3, 6),
-    ("1", lambda: entry_update("1"), 4, 0), ("2", lambda: entry_update("2"), 4, 2), ("3", lambda: entry_update("3"), 4, 4), ("*", lambda: perform_operation("multiply"), 4, 6),
-    ("0", lambda: entry_update("0"), 5, 0), (".", lambda: entry_update("."), 5, 2), ("=", equals, 5, 4, 3, 8)
+    ("C", clear, 1, 0),
+    ("CE", clear_all, 1, 2),
+    ("%", percent_function, 1, 4),
+    ("/", lambda: perform_operation("divide"), 1, 6),
+    ("7", lambda: entry_update("7"), 2, 0),
+    ("8", lambda: entry_update("8"), 2, 2),
+    ("9", lambda: entry_update("9"), 2, 4),
+    ("+", lambda: perform_operation("add"), 2, 6),
+    ("4", lambda: entry_update("4"), 3, 0),
+    ("5", lambda: entry_update("5"), 3, 2),
+    ("6", lambda: entry_update("6"), 3, 4),
+    ("-", lambda: perform_operation("subtract"), 3, 6),
+    ("1", lambda: entry_update("1"), 4, 0),
+    ("2", lambda: entry_update("2"), 4, 2),
+    ("3", lambda: entry_update("3"), 4, 4),
+    ("*", lambda: perform_operation("multiply"), 4, 6),
+    ("0", lambda: entry_update("0"), 5, 0),
+    (".", lambda: entry_update("."), 5, 2),
+    ("=", equals, 5, 4, 3, 8),
 ]
 
 for b in buttons:
@@ -135,9 +159,11 @@ for b in buttons:
     width = b[5] if len(b) > 5 else 2
     create_button(button_frame, text, cmd, row, col, colspan, width)
 
-main_window.update()
-main_window.minsize(
-    result_frame.winfo_width(),
-    result_frame.winfo_height() + button_frame.winfo_height() + 5,
-)
-main_window.mainloop()
+if __name__ == "__main__":
+    main_window.update()
+    main_window.minsize(
+        result_frame.winfo_width(),
+        result_frame.winfo_height() + button_frame.winfo_height() + 5,
+    )
+    main_window.mainloop()
+
