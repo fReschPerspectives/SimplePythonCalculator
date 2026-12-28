@@ -1,0 +1,10 @@
+/workspace/.gitignore
+/workspace/LICENSE
+/workspace/pyproject.toml
+/workspace/README.md
+/workspace/uv.lock
+/workspace/.venv/.gitignore
+/workspace/.venv/.lock
+/workspace/.idea/.gitignore
+/workspace/.pytest_cache/.gitignore
+/workspace/.ruff_cache/.gitignore
