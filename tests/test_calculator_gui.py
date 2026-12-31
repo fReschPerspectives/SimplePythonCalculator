@@ -13,7 +13,7 @@ try:
 except ImportError:
     import Tkinter as tkinter
 
-from SimplePythonCalculator.Calculator import (
+from SimplePythonCalculator.gui.app import (
     CALC, get_entry_value, entry_update, equal_entries, 
     perform_operation, equals, clear, clear_all, 
     percent_function, main_window, result
@@ -25,13 +25,13 @@ class TestCalculatorGUI(unittest.TestCase):
     Test the GUI calculator functions
     """
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_get_entry_value(self, mock_result):
         mock_result.get.return_value = '5.0'
         get_entry_value()
         self.assertEqual(CALC.input_value, 5.0)
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_add_equal_entries(self, mock_result):
         mock_result.get.return_value = '5.0'
         CALC.procedure = 'add'
@@ -40,7 +40,7 @@ class TestCalculatorGUI(unittest.TestCase):
         equal_entries()
         self.assertEqual(CALC.current_value, 10.0)
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_multiply_equal_entries(self, mock_result):
         mock_result.get.return_value = '5.0'
         CALC.procedure = 'multiply'
@@ -49,7 +49,7 @@ class TestCalculatorGUI(unittest.TestCase):
         equal_entries()
         self.assertEqual(CALC.current_value, 25.0)
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_divide_equal_entries(self, mock_result):
         mock_result.get.return_value = '5.0'
         CALC.procedure = 'divide'
@@ -58,7 +58,7 @@ class TestCalculatorGUI(unittest.TestCase):
         equal_entries()
         self.assertEqual(CALC.current_value, 1.0)
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_subtraction_equal_entries(self, mock_result):
         mock_result.get.return_value = '5.0'
         CALC.procedure = 'subtract'
@@ -67,7 +67,7 @@ class TestCalculatorGUI(unittest.TestCase):
         equal_entries()
         self.assertEqual(CALC.current_value, 0.0)
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_perform_operation(self, mock_result):
         CALC.current_value = 0.0
         CALC.input_value = 5.0
@@ -77,7 +77,7 @@ class TestCalculatorGUI(unittest.TestCase):
         self.assertEqual(CALC.procedure, 'add')
         # This is complex to test properly due to GUI interaction, so we just test it doesn't crash
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_equals(self, mock_result):
         mock_result.get.return_value = '5.0'
         CALC.procedure = 'add'
@@ -109,7 +109,7 @@ class TestCalculatorGUI(unittest.TestCase):
         self.assertFalse(CALC.refresh_screen)
         self.assertEqual(CALC.procedure, "")
 
-    @patch('SimplePythonCalculator.Calculator.result')
+    @patch('SimplePythonCalculator.gui.app.result')
     def test_percent_function(self, mock_result):
         mock_result.get.return_value = '50.0'
         percent_function()
@@ -120,13 +120,13 @@ class TestCalculatorGUI(unittest.TestCase):
         Test that main function exists and can be imported without hanging.
         """
         # Just test that the main function can be imported without hanging
-        from SimplePythonCalculator.Calculator import main
+        from SimplePythonCalculator.gui.app import main
         self.assertTrue(callable(main))
 
     def test_entry_update(self):
         """Test entry update function"""
         # We need to create a mock result entry
-        with patch('SimplePythonCalculator.Calculator.result') as mock_result:
+        with patch('SimplePythonCalculator.gui.app.result') as mock_result:
             mock_result.get.return_value = '0.0'
             mock_result.insert = MagicMock()
             entry_update('7')
