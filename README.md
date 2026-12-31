@@ -6,43 +6,59 @@ This is a simple calculator application built with Python and tkinter.
 
 ```
 SimplePythonCalculator/
-├── Calculator.py          # Main GUI calculator application
-├── CalculatorFunctions.py  # Core calculator logic
-└── test_calculator.py     # Original test file (now moved)
+├── core/
+│   ├── __init__.py
+│   └── calculator.py     # Core calculator logic
+├── gui/
+│   ├── __init__.py
+│   └── app.py            # GUI application
+├── main.py               # Main entry point
+└── tests/
+    ├── test_core_calculator.py
+    └── test_calculator_gui.py
 ```
 
-## Tests
+## Core/GUI Separation
 
-Tests have been organized into two separate files:
-- `tests/test_core_calculator.py` - Tests for core calculator logic
-- `tests/test_calculator_gui.py` - Tests for GUI interaction and functionality
+The calculator is separated into two main components:
 
-## Files Moved
+- **Core**: `SimplePythonCalculator/core/calculator.py` - Contains all the calculation logic and business rules
+- **GUI**: `SimplePythonCalculator/gui/app.py` - Contains all the graphical user interface elements and interactions
 
-The following files were moved from the source directory to `tests/debug_files/`:
-- `debug_logic.py`
-- `verify_calc.py`
+This separation allows for easier testing and maintenance of each component independently.
+
+## Technical Stack
+
+- **Python 3.x** - Primary programming language
+- **Tkinter** - GUI library for building the user interface
+- **pytest** - Testing framework
 
 ## Functionality
 
 The calculator supports basic arithmetic operations:
 - Addition (+)
 - Subtraction (-)
-- Multiplication (*)
+- Multiplication (* )
 - Division (/)
 - Clear (C)
 - Clear All (CE)
 - Percentage (%)
 - Equals (=)
 
-## Running the Application
+## Basic Usage
 
-To run the calculator:
+To run the calculator application:
 ```bash
-python SimplePythonCalculator/Calculator.py
+python main.py
 ```
 
 To run the tests:
 ```bash
 pytest tests/
 ```
+
+## Running Tests
+
+The test suite is organized into two parts:
+- `tests/test_core_calculator.py` - Tests for core calculator logic
+- `tests/test_calculator_gui.py` - Tests for GUI interaction and functionality
