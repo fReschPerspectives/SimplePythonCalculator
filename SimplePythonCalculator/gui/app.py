@@ -1,7 +1,7 @@
 import platform
 import tkinter
 
-from SimplePythonCalculator import CalculatorFunctions as cf
+from SimplePythonCalculator.core.calculator import Calculator
 
 # Global variables for GUI components (will be initialized lazily)
 result = None
@@ -10,7 +10,7 @@ button_frame = None
 result_frame = None
 
 # Calculator instance
-CALC = cf.Calculator()
+CALC = Calculator()
 
 
 def initialize_gui():

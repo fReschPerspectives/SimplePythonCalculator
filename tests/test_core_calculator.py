@@ -8,7 +8,7 @@ import os
 # Add the SimplePythonCalculator directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-import SimplePythonCalculator.CalculatorFunctions as cf
+import SimplePythonCalculator.core.calculator as cf
 
 
 class TestCalculator(unittest.TestCase):
@@ -191,5 +191,5 @@ class TestCalculator(unittest.TestCase):
         Test that main function exists and can be imported without hanging.
         """
         # Just test that the main function can be imported without hanging
-        from SimplePythonCalculator.Calculator import main
+        from SimplePythonCalculator.gui.app import main
         self.assertTrue(callable(main))
