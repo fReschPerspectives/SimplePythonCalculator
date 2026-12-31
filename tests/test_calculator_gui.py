@@ -13,6 +13,11 @@ try:
 except ImportError:
     import Tkinter as tkinter
 
+from tests.mocks import (
+    MockTk, MockFrame, MockEntry, MockButton, END,
+    patch_tkinter, reset_gui_state
+)
+
 from SimplePythonCalculator.gui.app import (
     CALC, get_entry_value, entry_update, equal_entries, 
     perform_operation, equals, clear, clear_all, 
@@ -25,61 +30,97 @@ class TestCalculatorGUI(unittest.TestCase):
     Test the GUI calculator functions
     """
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_get_entry_value(self, mock_result):
-        mock_result.get.return_value = '5.0'
+    def setUp(self):
+        """Set up mock GUI components before each test."""
+        # Reset calculator state
+        reset_gui_state()
+        
+        # Create mock GUI components
+        self.mock_window = MockTk()
+        self.mock_result = MockEntry()
+        
+        # Patch tkinter and the app's result variable
+        self.tk_patcher = patch('tkinter.Tk', return_value=self.mock_window)
+        self.frame_patcher = patch('tkinter.Frame', return_value=MockFrame())
+        self.entry_patcher = patch('tkinter.Entry', return_value=self.mock_result)
+        self.button_patcher = patch('tkinter.Button', return_value=MockButton())
+        self.end_patcher = patch('tkinter.END', END)
+        self.result_patcher = patch('SimplePythonCalculator.gui.app.result', self.mock_result)
+        self.window_patcher = patch('SimplePythonCalculator.gui.app.main_window', self.mock_window)
+        # F9: Explicitly neutralize initialize_gui so that no code path during a
+        # test can ever trigger real tkinter widget creation.  Production
+        # functions guard with "if result is None", so this is a belt-and-
+        # braces safeguard on top of the mocked tkinter widgets.
+        self.init_gui_patcher = patch('SimplePythonCalculator.gui.app.initialize_gui', lambda: None)
+        
+        self.tk_patcher.start()
+        self.frame_patcher.start()
+        self.entry_patcher.start()
+        self.button_patcher.start()
+        self.end_patcher.start()
+        self.result_patcher.start()
+        self.window_patcher.start()
+        self.init_gui_patcher.start()
+
+    def tearDown(self):
+        """Clean up after each test."""
+        self.tk_patcher.stop()
+        self.frame_patcher.stop()
+        self.entry_patcher.stop()
+        self.button_patcher.stop()
+        self.end_patcher.stop()
+        self.result_patcher.stop()
+        self.window_patcher.stop()
+        self.init_gui_patcher.stop()
+
+    def test_get_entry_value(self):
+        self.mock_result.insert(0, '5.0')
         get_entry_value()
         self.assertEqual(CALC.input_value, 5.0)
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_add_equal_entries(self, mock_result):
-        mock_result.get.return_value = '5.0'
+    def test_add_equal_entries(self):
+        self.mock_result.insert(0, '5.0')
         CALC.procedure = 'add'
         CALC.current_value = 5.0
         CALC.input_value = 5.0
         equal_entries()
         self.assertEqual(CALC.current_value, 10.0)
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_multiply_equal_entries(self, mock_result):
-        mock_result.get.return_value = '5.0'
+    def test_multiply_equal_entries(self):
+        self.mock_result.insert(0, '5.0')
         CALC.procedure = 'multiply'
         CALC.current_value = 5.0
         CALC.input_value = 5.0
         equal_entries()
         self.assertEqual(CALC.current_value, 25.0)
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_divide_equal_entries(self, mock_result):
-        mock_result.get.return_value = '5.0'
+    def test_divide_equal_entries(self):
+        self.mock_result.insert(0, '5.0')
         CALC.procedure = 'divide'
         CALC.current_value = 5.0
         CALC.input_value = 5.0
         equal_entries()
         self.assertEqual(CALC.current_value, 1.0)
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_subtraction_equal_entries(self, mock_result):
-        mock_result.get.return_value = '5.0'
+    def test_subtraction_equal_entries(self):
+        self.mock_result.insert(0, '5.0')
         CALC.procedure = 'subtract'
         CALC.current_value = 5.0
         CALC.input_value = 5.0
         equal_entries()
         self.assertEqual(CALC.current_value, 0.0)
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_perform_operation(self, mock_result):
+    def test_perform_operation(self):
         CALC.current_value = 0.0
         CALC.input_value = 5.0
         CALC.lock = False
-        mock_result.get.return_value = '5.0'
+        self.mock_result.insert(0, '5.0')
         perform_operation('add')
         self.assertEqual(CALC.procedure, 'add')
         # This is complex to test properly due to GUI interaction, so we just test it doesn't crash
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_equals(self, mock_result):
-        mock_result.get.return_value = '5.0'
+    def test_equals(self):
+        self.mock_result.insert(0, '5.0')
         CALC.procedure = 'add'
         CALC.current_value = 5.0
         CALC.input_value = 5.0
@@ -109,11 +150,18 @@ class TestCalculatorGUI(unittest.TestCase):
         self.assertFalse(CALC.refresh_screen)
         self.assertEqual(CALC.procedure, "")
 
-    @patch('SimplePythonCalculator.gui.app.result')
-    def test_percent_function(self, mock_result):
-        mock_result.get.return_value = '50.0'
+    def test_percent_function(self):
+        """Test percent function - uses mock from setUp."""
+        self.mock_result.insert(0, '50.0')
         percent_function()
         self.assertEqual(CALC.current_value, 0.5)  # 50/100 = 0.5
+
+    def test_percent_function_with_mock(self):
+        """Test percent function with explicit mock verification."""
+        self.mock_result.insert(0, '50.0')
+        percent_function()
+        self.assertEqual(CALC.current_value, 0.5)  # 50/100 = 0.5
+        self.assertEqual(self.mock_result.get(), '0.5')
 
     def test_main_function_exists(self):
         """
@@ -125,12 +173,16 @@ class TestCalculatorGUI(unittest.TestCase):
 
     def test_entry_update(self):
         """Test entry update function"""
-        # We need to create a mock result entry
-        with patch('SimplePythonCalculator.gui.app.result') as mock_result:
-            mock_result.get.return_value = '0.0'
-            mock_result.insert = MagicMock()
-            entry_update('7')
-            # We can't directly test the GUI update, but we can test that the function doesn't crash
+        # Use mock result from setUp
+        entry_update('7')
+        self.assertEqual(self.mock_result.get(), '7')
+
+    def test_entry_update_multiple(self):
+        """Test multiple entry updates."""
+        entry_update('1')
+        entry_update('2')
+        entry_update('3')
+        self.assertEqual(self.mock_result.get(), '123')
 
     def test_multi_operation_sequence(self):
         """Test multi-operation sequence works correctly"""
@@ -156,10 +208,8 @@ class TestCalculatorGUI(unittest.TestCase):
         # Should be 15
         self.assertEqual(CALC.final_value, 15.0)
 
-    # Note: The GUI initialization test is skipped here because it's causing import issues
-    # The CALC object is initialized at import time when the GUI is created
-    # This test is actually better performed in a separate test suite that doesn't create the GUI
-    @unittest.skip("Skipped due to GUI initialization conflicts")
+    # Note: The GUI initialization test was previously skipped due to import issues
+    # With the mocking layer, we can now test GUI initialization properly
     def test_calculator_gui_initialization(self):
         """
         Test that GUI calculator initializes properly.
