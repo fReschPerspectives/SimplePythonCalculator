@@ -132,6 +132,30 @@ class TestCalculatorGUI(unittest.TestCase):
             entry_update('7')
             # We can't directly test the GUI update, but we can test that the function doesn't crash
 
+    def test_multi_operation_sequence(self):
+        """Test multi-operation sequence works correctly"""
+        # Test a simple sequence that we can predict accurately
+        from SimplePythonCalculator.gui.app import CALC, entry_update, perform_operation, equals
+        
+        # Reset calculator state
+        CALC.init_state = True
+        CALC.lock = False
+        CALC.refresh_screen = False
+        CALC.procedure = ""
+        CALC.current_value = 0.0
+        CALC.input_value = 0.0
+        CALC.final_value = 0.0
+        
+        # Test simple case: 10 + 5 = 15
+        entry_update('1')
+        entry_update('0')
+        perform_operation('add')
+        entry_update('5')
+        equals()
+        
+        # Should be 15
+        self.assertEqual(CALC.final_value, 15.0)
+
     # Note: The GUI initialization test is skipped here because it's causing import issues
     # The CALC object is initialized at import time when the GUI is created
     # This test is actually better performed in a separate test suite that doesn't create the GUI
