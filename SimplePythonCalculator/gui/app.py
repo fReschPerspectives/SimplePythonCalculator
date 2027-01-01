@@ -1,5 +1,6 @@
 import platform
 import tkinter
+from decimal import Decimal
 
 from SimplePythonCalculator.core.calculator import Calculator
 
@@ -91,7 +92,10 @@ def get_entry_value():
         initialize_gui()
     
     value = result.get()
-    CALC.input_value = float(value)
+    try:
+        CALC.input_value = Decimal(value)
+    except (ValueError, TypeError):
+        pass
 
 
 def entry_update(value):
@@ -130,10 +134,10 @@ def clear_all():
     CALC.lock = False
     CALC.refresh_screen = False
     CALC.procedure = ""
-    CALC.initial_value = 0.0
-    CALC.input_value = 0.0
-    CALC.current_value = 0.0
-    CALC.final_value = 0.0
+    CALC.initial_value = Decimal('0.0')
+    CALC.input_value = Decimal('0.0')
+    CALC.current_value = Decimal('0.0')
+    CALC.final_value = Decimal('0.0')
 
 
 def percent_function():
@@ -143,7 +147,7 @@ def percent_function():
         initialize_gui()
     
     get_entry_value()
-    CALC.current_value = CALC.input_value / 100.0
+    CALC.current_value = (CALC.input_value / Decimal('100')).normalize()
     result.delete(0, tkinter.END)
     result.insert(0, str(CALC.current_value))
 
@@ -180,7 +184,7 @@ def perform_operation(method):
     if CALC.init_state:
         get_entry_value()
         if not CALC.lock:
-            CALC.current_value = float(CALC.input_value)
+            CALC.current_value = Decimal(str(CALC.input_value))
         CALC.procedure = method
         CALC.init_state = False
         CALC.refresh_screen = True
@@ -188,7 +192,7 @@ def perform_operation(method):
         result.delete(0, tkinter.END)
     else:
         if not CALC.lock:
-            CALC.current_value = float(CALC.input_value)
+            CALC.current_value = Decimal(str(CALC.input_value))
         equal_entries()
         CALC.procedure = method
         CALC.lock = True
@@ -206,7 +210,7 @@ def equals():
     CALC.lock = False
     CALC.init_state = True
     CALC.refresh_screen = True
-    CALC.current_value = 0.0
+    CALC.current_value = Decimal('0.0')
 
 
 def create_button(frame, text, command, row, col, colspan=1, width=2):

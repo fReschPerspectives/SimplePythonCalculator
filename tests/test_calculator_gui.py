@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch, MagicMock
 import sys
 import os
+from decimal import Decimal
 
 # Add the SimplePythonCalculator directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -76,43 +77,43 @@ class TestCalculatorGUI(unittest.TestCase):
     def test_get_entry_value(self):
         self.mock_result.insert(0, '5.0')
         get_entry_value()
-        self.assertEqual(CALC.input_value, 5.0)
+        self.assertEqual(CALC.input_value, Decimal('5.0'))
 
     def test_add_equal_entries(self):
         self.mock_result.insert(0, '5.0')
         CALC.procedure = 'add'
-        CALC.current_value = 5.0
-        CALC.input_value = 5.0
+        CALC.current_value = Decimal('5.0')
+        CALC.input_value = Decimal('5.0')
         equal_entries()
-        self.assertEqual(CALC.current_value, 10.0)
+        self.assertEqual(CALC.current_value, Decimal('10.0'))
 
     def test_multiply_equal_entries(self):
         self.mock_result.insert(0, '5.0')
         CALC.procedure = 'multiply'
-        CALC.current_value = 5.0
-        CALC.input_value = 5.0
+        CALC.current_value = Decimal('5.0')
+        CALC.input_value = Decimal('5.0')
         equal_entries()
-        self.assertEqual(CALC.current_value, 25.0)
+        self.assertEqual(CALC.current_value, Decimal('25.0'))
 
     def test_divide_equal_entries(self):
         self.mock_result.insert(0, '5.0')
         CALC.procedure = 'divide'
-        CALC.current_value = 5.0
-        CALC.input_value = 5.0
+        CALC.current_value = Decimal('5.0')
+        CALC.input_value = Decimal('5.0')
         equal_entries()
-        self.assertEqual(CALC.current_value, 1.0)
+        self.assertEqual(CALC.current_value, Decimal('1'))
 
     def test_subtraction_equal_entries(self):
         self.mock_result.insert(0, '5.0')
         CALC.procedure = 'subtract'
-        CALC.current_value = 5.0
-        CALC.input_value = 5.0
+        CALC.current_value = Decimal('5.0')
+        CALC.input_value = Decimal('5.0')
         equal_entries()
-        self.assertEqual(CALC.current_value, 0.0)
+        self.assertEqual(CALC.current_value, Decimal('0.0'))
 
     def test_perform_operation(self):
-        CALC.current_value = 0.0
-        CALC.input_value = 5.0
+        CALC.current_value = Decimal('0.0')
+        CALC.input_value = Decimal('5.0')
         CALC.lock = False
         self.mock_result.insert(0, '5.0')
         perform_operation('add')
@@ -122,10 +123,10 @@ class TestCalculatorGUI(unittest.TestCase):
     def test_equals(self):
         self.mock_result.insert(0, '5.0')
         CALC.procedure = 'add'
-        CALC.current_value = 5.0
-        CALC.input_value = 5.0
+        CALC.current_value = Decimal('5.0')
+        CALC.input_value = Decimal('5.0')
         equals()
-        self.assertEqual(CALC.final_value, 10.0)
+        self.assertEqual(CALC.final_value, Decimal('10.0'))
         self.assertTrue(CALC.init_state)
         self.assertTrue(CALC.refresh_screen)
 
@@ -141,8 +142,8 @@ class TestCalculatorGUI(unittest.TestCase):
         """Test clear_all function"""
         # Test the state changes from clear_all
         clear_all()
-        self.assertEqual(CALC.current_value, 0.0)
-        self.assertEqual(CALC.input_value, 0.0)
+        self.assertEqual(CALC.current_value, Decimal('0.0'))
+        self.assertEqual(CALC.input_value, Decimal('0.0'))
         self.assertTrue(CALC.init_state)
         # Note: clear_all doesn't set lock to True in the original code
         # But it sets lock = False, which is what our test expects
@@ -154,13 +155,13 @@ class TestCalculatorGUI(unittest.TestCase):
         """Test percent function - uses mock from setUp."""
         self.mock_result.insert(0, '50.0')
         percent_function()
-        self.assertEqual(CALC.current_value, 0.5)  # 50/100 = 0.5
+        self.assertEqual(CALC.current_value, Decimal('0.5'))  # 50/100 = 0.5
 
     def test_percent_function_with_mock(self):
         """Test percent function with explicit mock verification."""
         self.mock_result.insert(0, '50.0')
         percent_function()
-        self.assertEqual(CALC.current_value, 0.5)  # 50/100 = 0.5
+        self.assertEqual(CALC.current_value, Decimal('0.5'))  # 50/100 = 0.5
         self.assertEqual(self.mock_result.get(), '0.5')
 
     def test_main_function_exists(self):
@@ -194,9 +195,9 @@ class TestCalculatorGUI(unittest.TestCase):
         CALC.lock = False
         CALC.refresh_screen = False
         CALC.procedure = ""
-        CALC.current_value = 0.0
-        CALC.input_value = 0.0
-        CALC.final_value = 0.0
+        CALC.current_value = Decimal('0.0')
+        CALC.input_value = Decimal('0.0')
+        CALC.final_value = Decimal('0.0')
         
         # Test simple case: 10 + 5 = 15
         entry_update('1')
@@ -206,7 +207,7 @@ class TestCalculatorGUI(unittest.TestCase):
         equals()
         
         # Should be 15
-        self.assertEqual(CALC.final_value, 15.0)
+        self.assertEqual(CALC.final_value, Decimal('15'))
 
     # Note: The GUI initialization test was previously skipped due to import issues
     # With the mocking layer, we can now test GUI initialization properly
@@ -216,13 +217,13 @@ class TestCalculatorGUI(unittest.TestCase):
         """
         # The CALC object is initialized at import time, so we check its initial state
         # The test verifies the expected initial state
-        self.assertEqual(CALC.current_value, 0.0)
-        self.assertEqual(CALC.input_value, 0.0)
+        self.assertEqual(CALC.current_value, Decimal('0.0'))
+        self.assertEqual(CALC.input_value, Decimal('0.0'))
         self.assertEqual(CALC.procedure, "")
         self.assertFalse(CALC.lock)
         self.assertTrue(CALC.init_state)
         self.assertFalse(CALC.refresh_screen)
-        self.assertEqual(CALC.final_value, 0.0)
+        self.assertEqual(CALC.final_value, Decimal('0.0'))
 
         # We can also verify that the calculator object is the same one used in the GUI
         # by testing that it has all the expected methods
